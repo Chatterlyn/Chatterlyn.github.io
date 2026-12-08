@@ -1,0 +1,81 @@
+{
+  "profile": {
+    "brand": "CHATTERLYN",
+    "codeName": "UNIT // SAYORI-TSUN",
+    "avatar": "https://avatars.githubusercontent.com/u/321757490?v=4",
+    "modelPath": "assets/sayori.vrm",
+    "spotifyPlaylistId": "6ixE5hvbSIq9n0taTtnhnN",
+    "modes": {
+      "cold": {
+        "status": "PROTOCOL: ICE_WALL // ACCESS_DENIED",
+        "title": "НЕ ПОДХОДИ БЛИЗКО, БАКА.",
+        "subtitle": "Боевой ИИ-модуль Chatterlyn. Я не рада тебя видеть, просто система сама открыла этот порт.",
+        "quote": "«Ч-чего уставился?! Я просто проверяю стабильность соединения, не думай ничего лишнего!»",
+        "stats": [
+          { "label": "ХЛАДНОКРОВИЕ", "value": 94 },
+          { "label": "САРКАЗМ", "value": 88 },
+          { "label": "УРОВЕНЬ ДОВЕРИЯ", "value": 12 }
+        ]
+      },
+      "blush": {
+        "status": "WARNING: HEARTBEAT_OVERLOAD // 168 BPM",
+        "title": "Л-ЛАДНО... ОСТАВАЙСЯ УЖ.",
+        "subtitle": "Сбой защитного периметра. Кажется, ты всё-таки не такой уж безнадёжный дурак...",
+        "quote": "«П-просто сегодня слишком жарко в серверной, ясно?! Я вовсе не краснею из-за тебя!»",
+        "stats": [
+          { "label": "ХЛАДНОКРОВИЕ", "value": 18 },
+          { "label": "СМУЩЕНИЕ", "value": 99 },
+          { "label": "УРОВЕНЬ ДОВЕРИЯ", "value": 85 }
+        ]
+      }
+    }
+  },
+  "features": [
+    {
+      "id": "tsunderegram",
+      "tag": "TELEGRAM LANG PACK // v2.0",
+      "title": "Цундереграм (WebK + Android)",
+      "desc": "Полный цундере-русификатор Telegram. Вместо скучного «Избранного» — «Тайные чувства», вместо «В сети» — «бесится», а при наборе текста собеседник краснеет.",
+      "url": "https://t.me/setlanguage/tsunderekweb",
+      "btnText": "УСТАНОВИТЬ В TELEGRAM",
+      "samples": [
+        { "orig": "Избранное", "tsun": "Тайные чувства" },
+        { "orig": "Печатает...", "tsun": "краснеет.. ˶>⤙<˶" },
+        { "orig": "Заблокировать", "tsun": "В бан, достал уже!!" },
+        { "orig": "Удалить аккаунт", "tsun": "Прыгнуть с крыши" }
+      ]
+    },
+    {
+      "id": "pgr-hub",
+      "tag": "WEBGL + SPA // PGR STYLE",
+      "title": "Chatterlyn Cyber Hub",
+      "desc": "Интерактивный хаб с полноэкранным скроллом, динамической сменой хеш-маршрутов без перезагрузки страницы и поддержкой 3D VRM-аватара.",
+      "url": "https://github.com",
+      "btnText": "ОТКРЫТЬ GITHUB"
+    },
+    {
+      "id": "spotify-vibe",
+      "tag": "AUDIO STREAM // SPOTIFY",
+      "title": "Плейлист «Для Цундерок»",
+      "desc": "Личная подборка треков под ночной код, быстрый темп и резкие перепады настроения. Слушай прямо в соседней вкладке.",
+      "url": "https://open.spotify.com/playlist/6ixE5hvbSIq9n0taTtnhnN",
+      "btnText": "ОТКРЫТЬ В SPOTIFY"
+    }
+  ],
+  "links": [
+    { "name": "Discord", "handle": "@chatterlyn", "url": "https://discord.com/users/1198058475327070323", "code": "DSC-01" },
+    { "name": "Telegram", "handle": "@Chatterlyn", "url": "https://t.me/Chatterlyn", "code": "TGM-02" },
+    { "name": "Steam", "handle": "ChatterLyn", "url": "https://steamcommunity.com/id/ChatterLyn/", "code": "STM-03" },
+    { "name": "TikTok", "handle": "@chatterlyn", "url": "https://tiktok.com/@chatterlyn", "code": "TTK-04" },
+    { "name": "YouTube", "handle": "@chatterlyn", "url": "https://www.youtube.com/@chatterlyn", "code": "YTB-05" },
+    { "name": "Twitch", "handle": "chatterlyn", "url": "https://twitch.tv/chatterlyn", "code": "TWC-06" },
+    { "name": "Roblox", "handle": "@netrochka", "url": "https://www.roblox.com/users/8427859265/profile", "code": "RBX-07" }
+  ],
+  "pokePhrases": [
+    "Э-эй! Куда ты тыкаешь, дурак?!",
+    "Не пялься так на мой бантик!",
+    "Хватит кликать, у меня сенсоры перегреваются!!",
+    "Я тебе не игрушка, бака! ..н-но можешь нажать ещё разок.",
+    "Доступ к сердечному ядру ЗАБЛОКИРОВАН! (ладно, почти...)"
+  ]
+}

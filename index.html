@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="ru" data-mode="cold" data-font="cyber">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CHATTERLYN // UNIT SAYORI-TSUN</title>
+  <link rel="icon" type="image/png" href="https://githubusercontent.com" />
+  <link rel="preconnect" href="https://googleapis.com" />
+  <link rel="preconnect" href="https://gstatic.com" crossorigin />
+  <link href="https://googleapis.com" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://jsdelivr.net",
+        "three/addons/": "https://jsdelivr.net",
+        "@pixiv/three-vrm": "https://jsdelivr.net"
+      }
+    }
+  </script>
+</head>
+<body>
+  <!-- 3D WebGL сцена на заднем плане -->
+  <canvas id="webgl-canvas"></canvas>
+  <div class="bg-grid"></div>
+  <div class="scanline"></div>
+
+  <!-- Верхний HUD-бар в стиле PGR -->
+  <header class="hud-header">
+    <div class="hud-left">
+      <span class="hud-tag">SYS.VER // 2.06</span>
+      <a href="#Hero" class="hud-logo" data-nav="Hero">CHATTERLYN</a>
+    </div>
+    <nav class="hud-nav">
+      <a href="#Hero" data-nav="Hero" class="active">01 // ГЛАВНАЯ</a>
+      <a href="#Dossier" data-nav="Dossier">02 // ДОСЬЕ</a>
+      <a href="#Features" data-nav="Features">03 // ПРОЕКТЫ</a>
+      <a href="#Music" data-nav="Music">04 // АУДИО</a>
+      <a href="#Links" data-nav="Links">05 // СВЯЗЬ</a>
+    </nav>
+    <div class="hud-controls">
+      <button id="mode-toggle" class="pgr-btn pgr-btn-accent" title="Переключить состояние">
+        <span class="btn-dot"></span>
+        <span id="mode-label">РЕЖИМ: ХОЛОДНЫЙ</span>
+      </button>
+      <button id="sound-toggle" class="pgr-btn pgr-btn-icon" title="Звуки интерфейса">🔊</button>
+    </div>
+  </header>
+
+  <!-- Правая вертикальная шкала как в PGR -->
+  <aside class="pgr-side-dots" aria-label="Навигация по секциям">
+    <button data-target="Hero" class="dot active" title="Главная"><span>01</span></button>
+    <button data-target="Dossier" class="dot" title="Досье"><span>02</span></button>
+    <button data-target="Features" class="dot" title="Проекты"><span>03</span></button>
+    <button data-target="Music" class="dot" title="Музыка"><span>04</span></button>
+    <button data-target="Links" class="dot" title="Связь"><span>05</span></button>
+  </aside>
+
+  <!-- Всплывающая реплика Сайори при кликах / событиях -->
+  <div id="sayori-toast" class="sayori-toast hidden">
+    <img id="toast-avatar" src="https://githubusercontent.com" alt="Sayori" />
+    <div class="toast-body">
+      <div class="toast-header">UNIT // SAYORI-TSUN</div>
+      <div id="toast-text">Ч-чего уставился, бака?!</div>
+    </div>
+  </div>
+
+  <!-- Полноэкранный контейнер секций -->
+  <main id="snap-container" class="snap-container">
+
+    <!-- 01. HERO -->
+    <section id="Hero" class="snap-section" data-hash="Hero">
+      <div class="section-inner hero-layout">
+        <div class="hero-content pgr-card">
+          <div id="hero-status" class="sys-badge">PROTOCOL: ICE_WALL // ACCESS_DENIED</div>
+          <h1 id="hero-title" class="glitch-title">НЕ ПОДХОДИ БЛИЗКО, БАКА.</h1>
+          <p id="hero-subtitle" class="hero-desc">Загрузка нейроядра Chatterlyn...</p>
+          <blockquote id="hero-quote" class="hero-quote">...</blockquote>
+          <div class="hero-actions">
+            <a href="#Features" data-nav="Features" class="pgr-btn pgr-btn-primary">СМОТРЕТЬ ПРОЕКТЫ</a>
+            <button id="poke-btn" class="pgr-btn pgr-btn-ghost">НЕ НАЖИМАЙ СЮДА!</button>
+          </div>
+        </div>
+        <!-- Зона взаимодействия с 3D-моделью / аватаром -->
+        <div class="hero-stage" id="sayori-stage" title="Кликни по мне, если осмелишься">
+          <div class="stage-reticle">
+            <span>TARGET: SAYORI-TSUN</span>
+            <span id="stage-hint">[CLICK TO INTERACT]</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 02. DOSSIER (в стиле карточки конструкта PGR) -->
+    <section id="Dossier" class="snap-section" data-hash="Dossier">
+      <div class="section-inner dossier-layout">
+        <div class="pgr-card dossier-card">
+          <div class="dossier-head">
+            <img id="dossier-avatar" class="dossier-avatar" src="https://githubusercontent.com" alt="Chatterlyn" />
+            <div>
+              <span class="sys-badge">CONSTRUCT FILE // #001</span>
+              <h2 id="dossier-brand">CHATTERLYN</h2>
+              <p id="dossier-code" class="mono-dim">UNIT // SAYORI-TSUN</p>
+            </div>
+          </div>
+
+          <div class="dossier-tabs">
+            <button class="tab-btn active" data-tab="stats">ХАРАКТЕРИСТИКИ</button>
+            <button class="tab-btn" data-tab="bio">ПРОТОКОЛ ПОВЕДЕНИЯ</button>
+          </div>
+
+          <div id="tab-stats" class="tab-panel active">
+            <div id="stats-list" class="stats-list"></div>
+          </div>
+
+          <div id="tab-bio" class="tab-panel">
+            <p class="bio-text">
+              Внешне — строгий кибернетический модуль с повышенным уровнем сарказма и защитной стеной.
+              При длительном контакте проявляет критическую нестабильность эмоционального контура (покраснение сенсоров, сбивчивая речь).
+              Любит ночной код, аниме-эстетику и когда не задают глупых вопросов.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 03. FEATURES (Витрина проектов + Цундереграм) -->
+    <section id="Features" class="snap-section" data-hash="Features">
+      <div class="section-inner features-layout">
+        <div class="section-head">
+          <span class="sys-badge">DATABASE // MODULES</span>
+          <h2>ПРОЕКТЫ И РАЗРАБОТКИ</h2>
+        </div>
+        <div id="features-grid" class="features-grid"></div>
+      </div>
+    </section>
+
+    <!-- 04. MUSIC (Spotify плейлист «Для Цундерок») -->
+    <section id="Music" class="snap-section" data-hash="Music">
+      <div class="section-inner music-layout">
+        <div class="pgr-card music-card">
+          <div class="section-head">
+            <span class="sys-badge">AUDIO MODULE // SPOTIFY STREAM</span>
+            <h2>ПЛЕЙЛИСТ «ДЛЯ ЦУНДЕРОК»</h2>
+            <p class="mono-dim">Включай музыку, только не думай, что я подбирала треки ради тебя!</p>
+          </div>
+          <div id="spotify-container" class="spotify-wrap"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 05. LINKS + убегающая кнопка ШРИФТ -->
+    <section id="Links" class="snap-section" data-hash="Links">
+      <div class="section-inner links-layout">
+        <div class="section-head">
+          <span class="sys-badge">EXTERNAL PORTS // CONNECT</span>
+          <h2>КАНАЛЫ СВЯЗИ</h2>
+        </div>
+        <div id="links-grid" class="links-grid"></div>
+
+        <!-- Дальний нижний угол с убегающей кнопкой ШРИФТ -->
+        <footer class="pgr-footer">
+          <span class="mono-dim">CHATTERLYN // ALL RIGHTS RESERVED (BAKA!)</span>
+          <div class="runaway-zone">
+            <button id="font-runaway-btn" class="pgr-btn pgr-btn-mini" title="Попробуй поймать!">
+              ШРИФТ
+            </button>
+          </div>
+        </footer>
+      </div>
+    </section>
+
+  </main>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

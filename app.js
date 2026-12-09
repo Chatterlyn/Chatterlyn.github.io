@@ -1,12 +1,21 @@
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { VRMLoaderPlugin } from '@pixiv/three-vrm';
+
 let siteData = null;
 let currentMode = 'cold';
-let soundEnabled = true;
+let sfxEnabled = true;
+let bgmEnabled = true;
 let audioCtx = null;
 let toastTimer = null;
 
-// --- 1. СИНТЕЗАТОР SCI-FI ЗВУКОВ ---
+// Аудио-плеер DDLC
+const bgmAudio = new Audio();
+let trackIndex = 0;
+let isLooping = false;
+
 function playSfx(type = 'click') {
-  if (!soundEnabled) return;
+  if (!sfxEnabled) return;
   try {
     if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
     if (audioCtx.state === 'suspended') audioCtx.resume();
@@ -44,7 +53,6 @@ function playSfx(type = 'click') {
   } catch (e) {}
 }
 
-// --- 2. ВСПЛЫВАЮЩАЯ РЕПЛИКА САЙОРИ ---
 function showSayoriToast(text) {
   const toast = document.getElementById('sayori-toast');
   const textEl = document.getElementById('toast-text');
@@ -52,18 +60,12 @@ function showSayoriToast(text) {
   textEl.textContent = text;
   toast.classList.remove('hidden');
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => toast.classList.add('hidden'), 3600);
+  toastTimer = setTimeout(() => toast.classList.add('hidden'), 3400);
 }
 
-// --- 3. ЗАГРУЗКА DATA.JSON ---
 async function loadSiteData() {
-  try {
-    const res = await fetch('data.json?v=' + Date.now());
-    siteData = await res.json();
-  } catch (e) {
-    console.warn('Не удалось загрузить data.json:', e);
-    return;
-  }
+  const res = await fetch('data.json?v=' + Date.now());
+  siteData = await res.json();
 
   document.getElementById('dossier-brand').textContent = siteData.profile.brand;
   document.getElementById('dossier-code').textContent = siteData.profile.codeName;
@@ -72,8 +74,7 @@ async function loadSiteData() {
   document.getElementById('toast-avatar').src = siteData.profile.avatar;
 
   applyMode('cold', false);
-  renderFeatures();
-  renderMusic();
+  initMusicPlayer();
   renderLinks();
 }
 
@@ -102,47 +103,99 @@ function applyMode(mode, withToast = true) {
     playSfx('mode');
     showSayoriToast(
       mode === 'blush'
-        ? 'Э-эй! Кто разрешал переключать протокол, дурак?!'
-        : 'Протокол защиты восстановлен. Не расслабляйся, бака.'
+        ? 'Защитный контур ослаблен... только не зазнавайся.'
+        : 'Протокол защиты восстановлен.'
     );
   }
 }
 
-function renderFeatures() {
-  const grid = document.getElementById('features-grid');
-  grid.innerHTML = siteData.features.map(f => `
-    <article class="pgr-card feature-item">
-      <div>
-        <span class="sys-badge">${f.tag}</span>
-        <h3>${f.title}</h3>
-        <p>${f.desc}</p>
-      </div>
-      ${f.samples ? `
-        <div class="samples-box">
-          ${f.samples.map(s => `
-            <div class="sample-line">
-              <span class="sample-orig">${s.orig}</span>
-              <span class="sample-tsun">→ ${s.tsun}</span>
-            </div>
-          `).join('')}
-        </div>
-      ` : ''}
-      <a href="${f.url}" target="_blank" rel="noopener" class="pgr-btn pgr-btn-primary">
-        ${f.btnText}
-      </a>
-    </article>
-  `).join('');
-}
+function initMusicPlayer() {
+  const tracks = siteData.tracks || [];
+  if (!tracks.length) return;
 
-function renderMusic() {
-  const wrap = document.getElementById('spotify-container');
-  wrap.innerHTML = `
-    <iframe style="border-radius:12px"
-      src="https://spotify.com"
-      width="100%" height="352" frameborder="0" allowfullscreen=""
-      allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
-      loading="lazy"></iframe>
-  `;
+  const listEl = document.getElementById('track-list');
+  const titleEl = document.getElementById('now-playing-title');
+  const fillEl = document.getElementById('progress-fill');
+
+  function loadTrack(idx, autoPlay = true) {
+    trackIndex = (idx + tracks.length) % tracks.length;
+    const t = tracks[trackIndex];
+    bgmAudio.src = t.src;
+    bgmAudio.loop = isLooping;
+    titleEl.textContent = `${t.title} — ${t.artist}`;
+    document.querySelectorAll('.track-row').forEach((row, i) => {
+      row.classList.toggle('active', i === trackIndex);
+    });
+    if (autoPlay && bgmEnabled) {
+      bgmAudio.play().catch(() => {});
+    }
+  }
+
+  listEl.innerHTML = tracks.map((t, i) => `
+    <button class="track-row ${i === 0 ? 'active' : ''}" data-idx="${i}" type="button">
+      <span>0${i + 1} // ${t.title}</span>
+      <span class="mono-dim">${t.artist}</span>
+    </button>
+  `).join('');
+
+  listEl.querySelectorAll('.track-row').forEach(btn => {
+    btn.addEventListener('click', () => {
+      playSfx('click');
+      loadTrack(Number(btn.dataset.idx), true);
+    });
+  });
+
+  document.getElementById('prev-track').addEventListener('click', () => {
+    playSfx('click');
+    loadTrack(trackIndex - 1, true);
+  });
+
+  document.getElementById('next-track').addEventListener('click', () => {
+    playSfx('click');
+    loadTrack(trackIndex + 1, true);
+  });
+
+  document.getElementById('play-pause-track').addEventListener('click', () => {
+    playSfx('click');
+    if (bgmAudio.paused) {
+      bgmEnabled = true;
+      document.getElementById('bgm-toggle').textContent = '🎵';
+      bgmAudio.play().catch(() => {});
+    } else {
+      bgmAudio.pause();
+    }
+  });
+
+  document.getElementById('loop-track').addEventListener('click', e => {
+    playSfx('click');
+    isLooping = !isLooping;
+    bgmAudio.loop = isLooping;
+    e.currentTarget.textContent = isLooping ? '🔁 ПОВТОР: ВКЛ' : '🔁 ПОВТОР: ВЫКЛ';
+  });
+
+  bgmAudio.addEventListener('ended', () => {
+    if (!isLooping) loadTrack(trackIndex + 1, true);
+  });
+
+  bgmAudio.addEventListener('timeupdate', () => {
+    if (bgmAudio.duration) {
+      fillEl.style.width = ((bgmAudio.currentTime / bgmAudio.duration) * 100) + '%';
+    }
+  });
+
+  document.getElementById('progress-wrap').addEventListener('click', e => {
+    if (!bgmAudio.duration) return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    bgmAudio.currentTime = ((e.clientX - rect.left) / rect.width) * bgmAudio.duration;
+  });
+
+  // Загружаем по умолчанию "I Still Love You" и запускаем при первом клике по странице (требование браузеров)
+  loadTrack(0, false);
+  const unlockAutoplay = () => {
+    if (bgmEnabled && bgmAudio.paused) bgmAudio.play().catch(() => {});
+    window.removeEventListener('pointerdown', unlockAutoplay);
+  };
+  window.addEventListener('pointerdown', unlockAutoplay);
 }
 
 function renderLinks() {
@@ -157,8 +210,6 @@ function renderLinks() {
     </a>
   `).join('');
 }
-
-// --- 4. PGR НАВИГАЦИЯ СО СМЕНОЙ #ССЫЛКИ ---
 function initPgrNavigation() {
   const container = document.getElementById('snap-container');
   const sections = document.querySelectorAll('.snap-section');
@@ -171,7 +222,7 @@ function initPgrNavigation() {
       if (entry.isIntersecting) {
         const id = entry.target.getAttribute('data-hash');
         const idx = entry.target.getAttribute('data-idx') || '01';
-        if (pageCode) pageCode.textContent = idx + '/05';
+        if (pageCode) pageCode.textContent = idx + '/04';
         if (window.location.hash !== '#' + id) {
           history.replaceState(null, '', '#' + id);
         }
@@ -194,14 +245,8 @@ function initPgrNavigation() {
       }
     });
   });
-
-  if (window.location.hash) {
-    const initial = document.getElementById(window.location.hash.slice(1));
-    if (initial) setTimeout(() => initial.scrollIntoView(), 100);
-  }
 }
 
-// --- 5. УБЕГАЮЩАЯ 10 СЕКУНД КНОПКА «ШРИФТ» ---
 function initRunawayFontButton() {
   const btn = document.getElementById('font-runaway-btn');
   if (!btn) return;
@@ -213,19 +258,19 @@ function initRunawayFontButton() {
     const now = Date.now();
     if (!firstEscapeTime) {
       firstEscapeTime = now;
-      showSayoriToast('Н-не трогай настройку шрифта, бака! Попробуй поймай!');
+      showSayoriToast('Не трогай настройку шрифта! Попробуй поймай.');
     }
 
     if (now - firstEscapeTime < 10000) {
       playSfx('hover');
-      const rx = (Math.random() - 0.5) * 260;
-      const ry = (Math.random() - 0.5) * 110;
+      const rx = (Math.random() - 0.5) * 240;
+      const ry = (Math.random() - 0.5) * 90;
       btn.style.transform = `translate(${rx}px, ${ry}px)`;
     } else {
       unlocked = true;
       btn.style.transform = 'translate(0, 0)';
       btn.style.borderColor = 'var(--secondary)';
-      showSayoriToast('Уф, ладно, сдаюсь! Нажимай уже свой шрифт..');
+      showSayoriToast('Ладно, сдаюсь. Нажимай свой шрифт.');
     }
   });
 
@@ -240,35 +285,64 @@ function initRunawayFontButton() {
     const html = document.documentElement;
     const nextFont = html.getAttribute('data-font') === 'cyber' ? 'cute' : 'cyber';
     html.setAttribute('data-font', nextFont);
-    showSayoriToast(
-      nextFont === 'cute'
-        ? 'П-поставила милый шрифт! Только не думай, что мне нравится!'
-        : 'Вернула строгий системный шрифт. Так-то лучше.'
-    );
   });
 }
-// --- 6. 3D ФОН НА THREE.JS ---
+
 function init3DScene() {
-  if (typeof THREE === 'undefined') return;
   const canvas = document.getElementById('webgl-canvas');
   const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
   renderer.setSize(window.innerWidth, window.innerHeight);
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 
   const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 100);
-  camera.position.set(0, 0, 5);
+  const camera = new THREE.PerspectiveCamera(35, window.innerWidth / window.innerHeight, 0.1, 100);
+  camera.position.set(0, 0.4, 3.2);
+
+  const dirLight = new THREE.DirectionalLight(0xffffff, 2.0);
+  dirLight.position.set(1.5, 2.5, 2.5);
+  scene.add(dirLight, new THREE.AmbientLight(0xff85a1, 1.1));
 
   const partGeo = new THREE.BufferGeometry();
-  const count = 220;
+  const count = 200;
   const pos = new Float32Array(count * 3);
-  for (let i = 0; i < count * 3; i++) pos[i] = (Math.random() - 0.5) * 12;
+  for (let i = 0; i < count * 3; i++) pos[i] = (Math.random() - 0.5) * 10;
   partGeo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
   const particles = new THREE.Points(
     partGeo,
-    new THREE.PointsMaterial({ color: 0xff2a54, size: 0.04, transparent: true, opacity: 0.75 })
+    new THREE.PointsMaterial({ color: 0xff2a54, size: 0.035, transparent: true, opacity: 0.7 })
   );
   scene.add(particles);
+
+  let loadedVrm = null;
+  const loader = new GLTFLoader();
+  loader.register(parser => new VRMLoaderPlugin(parser));
+
+  loader.load(
+    'assets/sayori.vrm',
+    gltf => {
+      loadedVrm = gltf.userData.vrm;
+      loadedVrm.scene.position.set(0.85, -0.85, 0);
+      loadedVrm.scene.rotation.y = Math.PI;
+      loadedVrm.scene.scale.setScalar(1.15);
+      scene.add(loadedVrm.scene);
+      document.getElementById('avatar-fallback').style.display = 'none';
+      document.getElementById('vrm-status').textContent = 'Статус модели: 3D VRM загружена и активна!';
+    },
+    undefined,
+    () => {
+      document.getElementById('vrm-status').textContent = 'Файл assets/sayori.vrm не найден — активен 2D-портрет.';
+    }
+  );
+
+  // Слайдеры DEV SETTINGS
+  const bindSlider = (id, cb) => {
+    const el = document.getElementById(id);
+    if (el) el.addEventListener('input', e => cb(parseFloat(e.target.value)));
+  };
+  bindSlider('dev-x', v => { if (loadedVrm) loadedVrm.scene.position.x = v; });
+  bindSlider('dev-y', v => { if (loadedVrm) loadedVrm.scene.position.y = v; });
+  bindSlider('dev-scale', v => { if (loadedVrm) loadedVrm.scene.scale.setScalar(v); });
+  bindSlider('dev-rot', v => { if (loadedVrm) loadedVrm.scene.rotation.y = v; });
 
   let mouseX = 0, mouseY = 0;
   window.addEventListener('mousemove', e => {
@@ -281,61 +355,88 @@ function init3DScene() {
     camera.updateProjectionMatrix();
     renderer.setSize(window.innerWidth, window.innerHeight);
   });
-const clock = new THREE.Clock();
-function animate() {
-requestAnimationFrame(animate);
-const t = clock.getElapsedTime();
-particles.rotation.y = t * 0.05 + mouseX * 0.15;
-particles.rotation.x = mouseY * 0.1;
-renderer.render(scene, camera);
+
+  const clock = new THREE.Clock();
+  function animate() {
+    requestAnimationFrame(animate);
+    const dt = clock.getDelta();
+    const t = clock.getElapsedTime();
+    particles.rotation.y = t * 0.04 + mouseX * 0.1;
+
+    if (loadedVrm) {
+      loadedVrm.update(dt);
+      const baseRot = parseFloat(document.getElementById('dev-rot')?.value || Math.PI);
+      const baseY = parseFloat(document.getElementById('dev-y')?.value || -0.85);
+      loadedVrm.scene.rotation.y = baseRot + mouseX * 0.25;
+      loadedVrm.scene.position.y = baseY + Math.sin(t * 2) * 0.015;
+    }
+    renderer.render(scene, camera);
+  }
+  animate();
 }
-animate();
-}
-// --- 7. СТАРТ ---
+
 document.addEventListener('DOMContentLoaded', async () => {
-await loadSiteData();
-initPgrNavigation();
-initRunawayFontButton();
-init3DScene();
-document.getElementById('mode-toggle').addEventListener('click', () => {
-applyMode(currentMode === 'cold' ? 'blush' : 'cold', true);
-});
-document.getElementById('sound-toggle').addEventListener('click', e => {
-soundEnabled = !soundEnabled;
-e.currentTarget.textContent = soundEnabled ? '🔊' : '🔇';
-if (soundEnabled) playSfx('click');
-});
-const triggerPoke = () => {
-if (!siteData) return;
-playSfx('click');
-const list = siteData.pokePhrases;
-showSayoriToast(list[Math.floor(Math.random() * list.length)]);
-};
-document.getElementById('poke-btn').addEventListener('click', triggerPoke);
-document.getElementById('sayori-stage').addEventListener('click', triggerPoke);
-document.querySelectorAll('.tab-btn').forEach(btn => {
-btn.addEventListener('click', () => {
-playSfx('click');
-document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
-btn.classList.add('active');
-document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
-});
-});
-const phaseTexts = [
-'[ФАЗА 01]: Полная блокировка эмоций. Любая попытка диалога пресекается сарказмом.',
-'[ФАЗА 02]: Защитный барьер трещит. Начинает ворчать, но уже не выгоняет из системы.',
-'[ФАЗА 03]: Критический перегрев! Краснеет при каждом клике и путается в словах.'
-];
-document.querySelectorAll('.phase-btn').forEach(btn => {
-btn.addEventListener('click', () => {
-playSfx('mode');
-document.querySelectorAll('.phase-btn').forEach(b => b.classList.remove('active'));
-btn.classList.add('active');
-document.getElementById('phase-desc').textContent = phaseTexts[Number(btn.dataset.phase)];
-});
-});
-document.body.addEventListener('mouseover', e => {
-if (e.target.closest('.pgr-btn, .link-card, .tab-btn')) playSfx('hover');
-});
+  await loadSiteData();
+  initPgrNavigation();
+  initRunawayFontButton();
+  init3DScene();
+
+  document.getElementById('mode-toggle').addEventListener('click', () => {
+    applyMode(currentMode === 'cold' ? 'blush' : 'cold', true);
+  });
+
+  document.getElementById('bgm-toggle').addEventListener('click', e => {
+    bgmEnabled = !bgmEnabled;
+    e.currentTarget.textContent = bgmEnabled ? '🎵' : '🔇';
+    if (bgmEnabled) bgmAudio.play().catch(() => {});
+    else bgmAudio.pause();
+  });
+
+  document.getElementById('sfx-toggle').addEventListener('click', e => {
+    sfxEnabled = !sfxEnabled;
+    e.currentTarget.textContent = sfxEnabled ? '🔊' : '🔕';
+    if (sfxEnabled) playSfx('click');
+  });
+
+  const triggerPoke = () => {
+    if (!siteData) return;
+    playSfx('click');
+    const list = siteData.pokePhrases;
+    showSayoriToast(list[Math.floor(Math.random() * list.length)]);
+  };
+  document.getElementById('poke-btn').addEventListener('click', triggerPoke);
+  document.getElementById('sayori-stage').addEventListener('click', triggerPoke);
+
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      playSfx('click');
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+    });
+  });
+
+  const phaseTexts = [
+    '[ФАЗА 01]: Полная блокировка эмоций. Любая попытка диалога пресекается сарказмом.',
+    '[ФАЗА 02]: Защитный барьер трещит. Начинает ворчать, но уже не выгоняет из системы.',
+    '[ФАЗА 03]: Критический перегрев! Краснеет при каждом клике и путается в словах.'
+  ];
+  document.querySelectorAll('.phase-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      playSfx('mode');
+      document.querySelectorAll('.phase-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('phase-desc').textContent = phaseTexts[Number(btn.dataset.phase)];
+    });
+  });
+
+  document.getElementById('dev-open').addEventListener('click', () => {
+    playSfx('click');
+    document.getElementById('dev-modal').classList.remove('hidden');
+  });
+  document.getElementById('dev-close').addEventListener('click', () => {
+    playSfx('click');
+    document.getElementById('dev-modal').classList.add('hidden');
+  });
 });

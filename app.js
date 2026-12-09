@@ -394,23 +394,30 @@ function init3DScene() {
   let loadedModel = null;
   if (THREE.GLTFLoader) {
     const loader = new THREE.GLTFLoader();
+      let loadedModel = null;
+  if (THREE.GLTFLoader) {
+    const loader = new THREE.GLTFLoader();
+    const testVrmUrl = 'https://jsdelivr.net';
     loader.load(
-      'assets/sayori.vrm',
+      testVrmUrl,
       gltf => {
         loadedModel = gltf.scene;
         loadedModel.position.set(0.85, -0.85, 0);
         loadedModel.scale.setScalar(1.15);
         scene.add(loadedModel);
-        document.getElementById('avatar-fallback').style.display = 'none';
-        document.getElementById('vrm-status').textContent = 'Статус модели: 3D модель загружена!';
+        const fallback = document.getElementById('avatar-fallback');
+        if (fallback) fallback.style.display = 'none';
+        const statusEl = document.getElementById('vrm-status');
+        if (statusEl) statusEl.textContent = 'Статус: Open-Source 3D VRM загружена!';
       },
       undefined,
-      () => {
-        document.getElementById('vrm-status').textContent = 'Файл assets/sayori.vrm не найден — активен 2D-портрет.';
+      err => {
+        console.warn('Ошибка загрузки 3D:', err);
+        const statusEl = document.getElementById('vrm-status');
+        if (statusEl) statusEl.textContent = 'Ошибка загрузки тестовой 3D-модели.';
       }
     );
   }
-
   const bindSlider = (id, cb) => {
     const el = document.getElementById(id);
     if (el) el.addEventListener('input', e => cb(parseFloat(e.target.value)));

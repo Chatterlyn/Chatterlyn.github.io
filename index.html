@@ -9,50 +9,74 @@
   <link rel="preconnect" href="https://gstatic.com" crossorigin />
   <link href="https://googleapis.com" rel="stylesheet" />
   <link rel="stylesheet" href="style.css" />
-  <script src="https://jsdelivr.net"></script>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://esm.sh",
+        "three/addons/": "https://esm.sh",
+        "@pixiv/three-vrm": "https://esm.sh"
+      }
+    }
+  </script>
 </head>
 <body>
   <canvas id="webgl-canvas"></canvas>
   <div class="bg-grid"></div>
   <div class="scanline"></div>
 
-  <!-- Верхний HUD-бар PGR -->
+  <!-- Верхний HUD-бар -->
   <header class="hud-header">
     <div class="hud-left">
-      <span class="hud-tag">SYS.VER // 2.06 // <b id="hud-page-code">01/05</b></span>
+      <span class="hud-tag">SYS.VER // 2.12 // <b id="hud-page-code">01/04</b></span>
       <a href="#Hero" class="hud-logo" data-nav="Hero">CHATTERLYN</a>
     </div>
     <nav class="hud-nav">
       <a href="#Hero" data-nav="Hero" class="active">01 // ГЛАВНАЯ</a>
       <a href="#Dossier" data-nav="Dossier">02 // ДОСЬЕ</a>
-      <a href="#Features" data-nav="Features">03 // ПРОЕКТЫ</a>
-      <a href="#Music" data-nav="Music">04 // АУДИО</a>
-      <a href="#Links" data-nav="Links">05 // СВЯЗЬ</a>
+      <a href="#Music" data-nav="Music">03 // АУДИО</a>
+      <a href="#Links" data-nav="Links">04 // СВЯЗЬ</a>
     </nav>
     <div class="hud-controls">
       <button id="mode-toggle" class="pgr-btn pgr-btn-accent" type="button">
         <span class="btn-dot"></span>
         <span id="mode-label">РЕЖИМ: ХОЛОДНЫЙ</span>
       </button>
-      <button id="sound-toggle" class="pgr-btn pgr-btn-icon" type="button" title="Звуки">🔊</button>
+      <button id="bgm-toggle" class="pgr-btn pgr-btn-icon" type="button" title="Фоновая музыка">🎵</button>
+      <button id="sfx-toggle" class="pgr-btn pgr-btn-icon" type="button" title="Звуки интерфейса">🔊</button>
     </div>
   </header>
 
-  <!-- Правая вертикальная шкала навигации -->
+  <!-- Правая вертикальная шкала -->
   <aside class="pgr-side-dots">
     <button data-target="Hero" class="dot active" type="button"><span>01</span></button>
     <button data-target="Dossier" class="dot" type="button"><span>02</span></button>
-    <button data-target="Features" class="dot" type="button"><span>03</span></button>
-    <button data-target="Music" class="dot" type="button"><span>04</span></button>
-    <button data-target="Links" class="dot" type="button"><span>05</span></button>
+    <button data-target="Music" class="dot" type="button"><span>03</span></button>
+    <button data-target="Links" class="dot" type="button"><span>04</span></button>
   </aside>
 
-  <!-- Всплывающая реплика Сайори -->
+  <!-- Всплывающая реплика -->
   <div id="sayori-toast" class="sayori-toast hidden">
     <img id="toast-avatar" src="https://githubusercontent.com" alt="Sayori" />
     <div class="toast-body">
       <div class="toast-header">UNIT // SAYORI-TSUN</div>
-      <div id="toast-text">Ч-чего уставился, бака?!</div>
+      <div id="toast-text">...</div>
+    </div>
+  </div>
+
+  <!-- Скрытая панель DEV SETTINGS для настройки 3D модели -->
+  <div id="dev-modal" class="dev-modal hidden">
+    <div class="pgr-card dev-card">
+      <div class="dev-head">
+        <span class="sys-badge">DEVELOPER SANDBOX // 3D VRM</span>
+        <button id="dev-close" class="pgr-btn pgr-btn-mini" type="button">✕</button>
+      </div>
+      <p class="mono-dim" id="vrm-status">Статус модели: поиск assets/sayori.vrm...</p>
+      <div class="dev-controls">
+        <label>Позиция X: <input type="range" id="dev-x" min="-2" max="2" step="0.05" value="0.85"></label>
+        <label>Позиция Y: <input type="range" id="dev-y" min="-1.5" max="1.5" step="0.05" value="-0.85"></label>
+        <label>Масштаб: <input type="range" id="dev-scale" min="0.4" max="2.2" step="0.05" value="1.15"></label>
+        <label>Поворот Y: <input type="range" id="dev-rot" min="0" max="6.28" step="0.05" value="3.14"></label>
+      </div>
     </div>
   </div>
 
@@ -61,30 +85,24 @@
     <section id="Hero" class="snap-section" data-hash="Hero" data-idx="01">
       <div class="section-inner hero-layout">
         <div class="hero-content pgr-card">
-          <div id="hero-status" class="sys-badge">PROTOCOL: ICE_WALL // ACCESS_DENIED</div>
-          <h1 id="hero-title" class="glitch-title">НЕ ПОДХОДИ БЛИЗКО, БАКА.</h1>
-          <p id="hero-subtitle" class="hero-desc">Боевой ИИ-модуль Chatterlyn. Я не рада тебя видеть, просто система сама открыла этот порт.</p>
-          <blockquote id="hero-quote" class="hero-quote">«Ч-чего уставился?! Я просто проверяю стабильность соединения, не думай ничего лишнего!»</blockquote>
+          <div id="hero-status" class="sys-badge">PROTOCOL: ICE_WALL // ONLINE</div>
+          <h1 id="hero-title" class="glitch-title">НЕ ПОДХОДИ БЛИЗКО.</h1>
+          <p id="hero-subtitle" class="hero-desc">Автономный интерфейс Chatterlyn.</p>
+          <blockquote id="hero-quote" class="hero-quote">...</blockquote>
           <div class="hero-actions">
-            <a href="#Features" data-nav="Features" class="pgr-btn pgr-btn-primary">СМОТРЕТЬ ПРОЕКТЫ</a>
-            <button id="poke-btn" class="pgr-btn" type="button">НЕ НАЖИМАЙ СЮДА!</button>
+            <a href="#Dossier" data-nav="Dossier" class="pgr-btn pgr-btn-primary">ОТКРЫТЬ ДОСЬЕ</a>
+            <button id="poke-btn" class="pgr-btn" type="button">ПРОВЕРИТЬ СТАТУС</button>
           </div>
         </div>
         <div class="hero-stage" id="sayori-stage">
-          <div class="holo-character-frame">
+          <div class="holo-character-frame" id="avatar-fallback">
             <img id="hero-avatar-big" src="https://githubusercontent.com" alt="Sayori" />
-            <div class="frame-corner tl"></div>
-            <div class="frame-corner br"></div>
-          </div>
-          <div class="stage-reticle">
-            <span>TARGET: SAYORI-TSUN</span>
-            <span id="stage-hint">[CLICK TO POKE]</span>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- 02. DOSSIER (PGR DATA STYLE) -->
+    <!-- 02. DOSSIER -->
     <section id="Dossier" class="snap-section" data-hash="Dossier" data-idx="02">
       <div class="section-inner dossier-layout">
         <div class="pgr-card dossier-card">
@@ -99,8 +117,8 @@
 
           <div class="dossier-tabs">
             <button class="tab-btn active" data-tab="stats" type="button">01 // ХАРАКТЕРИСТИКИ</button>
-            <button class="tab-btn" data-tab="bio" type="button">02 // ПРОТОКОЛ ПОВЕДЕНИЯ</button>
-            <button class="tab-btn" data-tab="phases" type="button">03 // ФАЗЫ СИСТЕМЫ</button>
+            <button class="tab-btn" data-tab="bio" type="button">02 // ПРОТОКОЛ</button>
+            <button class="tab-btn" data-tab="phases" type="button">03 // ФАЗЫ</button>
           </div>
 
           <div id="tab-stats" class="tab-panel active">
@@ -109,9 +127,9 @@
 
           <div id="tab-bio" class="tab-panel">
             <p class="bio-text">
-              Внешне — строгий кибернетический модуль с повышенным уровнем сарказма и защитной стеной.
-              При длительном контакте проявляет критическую нестабильность эмоционального контура (покраснение сенсоров, сбивчивая речь).
-              Любит ночной код, аниме-эстетику и когда не задают глупых вопросов.
+              Кибернетический модуль с повышенным уровнем сарказма и защитным барьером.
+              При длительном контакте проявляет нестабильность эмоционального контура.
+              Предпочитает ночной код, минимализм и отсутствие лишних вопросов.
             </p>
           </div>
 
@@ -129,38 +147,39 @@
       </div>
     </section>
 
-    <!-- 03. FEATURES -->
-    <section id="Features" class="snap-section" data-hash="Features" data-idx="03">
-      <div class="section-inner features-layout">
-        <div class="section-head">
-          <span class="sys-badge">DATABASE // MODULES</span>
-          <h2>ПРОЕКТЫ И РАЗРАБОТКИ</h2>
-        </div>
-        <div id="features-grid" class="features-grid"></div>
-      </div>
-    </section>
-
-    <!-- 04. MUSIC (PGR MEDIA STYLE) -->
-    <section id="Music" class="snap-section" data-hash="Music" data-idx="04">
+    <!-- 03. MUSIC (Встроенный DDLC-плеер) -->
+    <section id="Music" class="snap-section" data-hash="Music" data-idx="03">
       <div class="section-inner music-layout">
         <div class="pgr-card music-card">
           <div class="music-header-row">
             <div>
-              <span class="sys-badge">AUDIO MODULE // SPOTIFY STREAM</span>
-              <h2>ПЛЕЙЛИСТ «ДЛЯ ЦУНДЕРОК»</h2>
-              <p class="mono-dim">Включай музыку, только не думай, что я подбирала треки ради тебя!</p>
+              <span class="sys-badge">AUDIO MODULE // DDLC OST</span>
+              <h2>ДЛЯ ЦУНДЕРОК</h2>
+              <p class="mono-dim" id="now-playing-title">I Still Love You — Dan Salvato</p>
             </div>
-            <div class="vinyl-disc" title="PGR Audio Core">
+            <div class="vinyl-disc" id="vinyl-disc">
               <div class="vinyl-inner"></div>
             </div>
           </div>
-          <div id="spotify-container" class="spotify-wrap"></div>
+
+          <div class="pgr-player-controls">
+            <button id="prev-track" class="pgr-btn pgr-btn-mini" type="button">⏮ ПРЕД</button>
+            <button id="play-pause-track" class="pgr-btn pgr-btn-primary" type="button">▶ ПАУЗА / СТАРТ</button>
+            <button id="next-track" class="pgr-btn pgr-btn-mini" type="button">СЛЕД ⏭</button>
+            <button id="loop-track" class="pgr-btn pgr-btn-mini" type="button">🔁 ПОВТОР: ВЫКЛ</button>
+          </div>
+
+          <div class="progress-wrap" id="progress-wrap">
+            <div class="progress-fill" id="progress-fill"></div>
+          </div>
+
+          <div id="track-list" class="track-list"></div>
         </div>
       </div>
     </section>
 
-    <!-- 05. LINKS + убегающая кнопка ШРИФТ -->
-    <section id="Links" class="snap-section" data-hash="Links" data-idx="05">
+    <!-- 04. LINKS + нижние кнопки -->
+    <section id="Links" class="snap-section" data-hash="Links" data-idx="04">
       <div class="section-inner links-layout">
         <div class="section-head">
           <span class="sys-badge">EXTERNAL PORTS // CONNECT</span>
@@ -169,17 +188,25 @@
         <div id="links-grid" class="links-grid"></div>
 
         <footer class="pgr-footer">
-          <span class="mono-dim">CHATTERLYN // ALL RIGHTS RESERVED (BAKA!)</span>
-          <div class="runaway-zone">
-            <button id="font-runaway-btn" class="pgr-btn pgr-btn-mini" type="button">
-              ШРИФТ
+          <span class="mono-dim">CHATTERLYN // SYSTEM TERMINAL</span>
+          <div class="footer-tools">
+            <a href="https://t.me" target="_blank" rel="noopener" class="pgr-btn pgr-btn-mini">
+              ЦУНДЕРЕГРАМ
+            </a>
+            <button id="dev-open" class="pgr-btn pgr-btn-mini" type="button">
+              DEV SETTINGS
             </button>
+            <div class="runaway-zone">
+              <button id="font-runaway-btn" class="pgr-btn pgr-btn-mini" type="button">
+                ШРИФТ
+              </button>
+            </div>
           </div>
         </footer>
       </div>
     </section>
   </main>
 
-  <script src="app.js"></script>
+  <script type="module" src="app.js"></script>
 </body>
 </html>

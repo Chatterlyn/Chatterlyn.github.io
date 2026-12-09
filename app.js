@@ -1,14 +1,10 @@
-import * as THREE from 'three';
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { VRMLoaderPlugin } from '@pixiv/three-vrm';
-
 let siteData = null;
 let currentMode = 'cold';
 let soundEnabled = true;
 let audioCtx = null;
 let toastTimer = null;
 
-// --- 1. СИНТЕЗАТОР SCI-FI ЗВУКОВ (WEB AUDIO API) ---
+// --- 1. СИНТЕЗАТОР SCI-FI ЗВУКОВ ---
 function playSfx(type = 'click') {
   if (!soundEnabled) return;
   try {
@@ -20,23 +16,23 @@ function playSfx(type = 'click') {
 
     if (type === 'hover') {
       osc.type = 'sine';
-      osc.frequency.setValueAtTime(720, now);
-      osc.frequency.exponentialRampToValueAtTime(980, now + 0.04);
+      osc.frequency.setValueAtTime(760, now);
+      osc.frequency.exponentialRampToValueAtTime(1040, now + 0.04);
       gain.gain.setValueAtTime(0.03, now);
       gain.gain.exponentialRampToValueAtTime(0.001, now + 0.04);
       osc.start(now);
       osc.stop(now + 0.045);
     } else if (type === 'mode') {
       osc.type = 'triangle';
-      osc.frequency.setValueAtTime(340, now);
-      osc.frequency.exponentialRampToValueAtTime(680, now + 0.14);
+      osc.frequency.setValueAtTime(320, now);
+      osc.frequency.exponentialRampToValueAtTime(720, now + 0.14);
       gain.gain.setValueAtTime(0.07, now);
       gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
       osc.start(now);
       osc.stop(now + 0.16);
     } else {
       osc.type = 'square';
-      osc.frequency.setValueAtTime(520, now);
+      osc.frequency.setValueAtTime(540, now);
       osc.frequency.exponentialRampToValueAtTime(260, now + 0.07);
       gain.gain.setValueAtTime(0.04, now);
       gain.gain.exponentialRampToValueAtTime(0.001, now + 0.075);
@@ -59,14 +55,20 @@ function showSayoriToast(text) {
   toastTimer = setTimeout(() => toast.classList.add('hidden'), 3600);
 }
 
-// --- 3. ЗАГРУЗКА DATA.JSON И РЕНДЕР ---
+// --- 3. ЗАГРУЗКА DATA.JSON ---
 async function loadSiteData() {
-  const res = await fetch('data.json?v=' + Date.now());
-  siteData = await res.json();
+  try {
+    const res = await fetch('data.json?v=' + Date.now());
+    siteData = await res.json();
+  } catch (e) {
+    console.warn('Не удалось загрузить data.json:', e);
+    return;
+  }
 
   document.getElementById('dossier-brand').textContent = siteData.profile.brand;
   document.getElementById('dossier-code').textContent = siteData.profile.codeName;
   document.getElementById('dossier-avatar').src = siteData.profile.avatar;
+  document.getElementById('hero-avatar-big').src = siteData.profile.avatar;
   document.getElementById('toast-avatar').src = siteData.profile.avatar;
 
   applyMode('cold', false);
@@ -134,10 +136,9 @@ function renderFeatures() {
 
 function renderMusic() {
   const wrap = document.getElementById('spotify-container');
-  const id = siteData.profile.spotifyPlaylistId;
   wrap.innerHTML = `
     <iframe style="border-radius:12px"
-      src="https://spotify.com{id}?utm_source=generator&theme=0"
+      src="https://spotify.com"
       width="100%" height="352" frameborder="0" allowfullscreen=""
       allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
       loading="lazy"></iframe>
@@ -157,17 +158,20 @@ function renderLinks() {
   `).join('');
 }
 
-// --- 4. ПОЛНОЭКРАННЫЙ СКРОЛЛ И СМЕНА #ХЭША КАК В PGR ---
+// --- 4. PGR НАВИГАЦИЯ СО СМЕНОЙ #ССЫЛКИ ---
 function initPgrNavigation() {
   const container = document.getElementById('snap-container');
   const sections = document.querySelectorAll('.snap-section');
   const navLinks = document.querySelectorAll('.hud-nav a');
   const sideDots = document.querySelectorAll('.pgr-side-dots .dot');
+  const pageCode = document.getElementById('hud-page-code');
 
   const observer = new IntersectionObserver(entries => {
     entries.forEach(entry => {
       if (entry.isIntersecting) {
         const id = entry.target.getAttribute('data-hash');
+        const idx = entry.target.getAttribute('data-idx') || '01';
+        if (pageCode) pageCode.textContent = idx + '/05';
         if (window.location.hash !== '#' + id) {
           history.replaceState(null, '', '#' + id);
         }
@@ -200,6 +204,7 @@ function initPgrNavigation() {
 // --- 5. УБЕГАЮЩАЯ 10 СЕКУНД КНОПКА «ШРИФТ» ---
 function initRunawayFontButton() {
   const btn = document.getElementById('font-runaway-btn');
+  if (!btn) return;
   let firstEscapeTime = null;
   let unlocked = false;
 
@@ -242,96 +247,51 @@ function initRunawayFontButton() {
     );
   });
 }
-
-// --- 6. 3D СЦЕНА (THREE.JS + АВТОПОДХВАТ ASSETS/SAYORI.VRM) ---
+// --- 6. 3D ФОН НА THREE.JS ---
 function init3DScene() {
+  if (typeof THREE === 'undefined') return;
   const canvas = document.getElementById('webgl-canvas');
   const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
   renderer.setSize(window.innerWidth, window.innerHeight);
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 
   const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(35, window.innerWidth / window.innerHeight, 0.1, 100);
-  camera.position.set(0, 1.35, 3.2);
+  const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 100);
+  camera.position.set(0, 0, 5);
 
-  const light = new THREE.DirectionalLight(0xffffff, 1.8);
-  light.position.set(1.5, 2.5, 2.5);
-  scene.add(light, new THREE.AmbientLight(0xff85a1, 0.9));
-
-  // Неоновые частицы фона
   const partGeo = new THREE.BufferGeometry();
-  const count = 160;
+  const count = 220;
   const pos = new Float32Array(count * 3);
-  for (let i = 0; i < count * 3; i++) pos[i] = (Math.random() - 0.5) * 9;
+  for (let i = 0; i < count * 3; i++) pos[i] = (Math.random() - 0.5) * 12;
   partGeo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
   const particles = new THREE.Points(
     partGeo,
-    new THREE.PointsMaterial({ color: 0xff2a54, size: 0.03, transparent: true, opacity: 0.7 })
+    new THREE.PointsMaterial({ color: 0xff2a54, size: 0.04, transparent: true, opacity: 0.75 })
   );
   scene.add(particles);
 
-  // Резервный голографический кристалл, если sayori.vrm ещё не загружена в assets/
-  const holoGroup = new THREE.Group();
-  holoGroup.position.set(0.85, 1.3, 0);
-  const coreMesh = new THREE.Mesh(
-    new THREE.OctahedronGeometry(0.48, 0),
-    new THREE.MeshStandardMaterial({ color: 0xff2a54, wireframe: true, emissive: 0xff2a54, emissiveIntensity: 0.6 })
-  );
-  const ringMesh = new THREE.Mesh(new THREE.TorusGeometry(0.75, 0.012, 12, 64),
-new THREE.MeshBasicMaterial({ color: 0x00e5ff, transparent: true, opacity: 0.6 })
-);
-ringMesh.rotation.x = Math.PI / 3;
-holoGroup.add(coreMesh, ringMesh);
-scene.add(holoGroup);
-let loadedVrm = null;
-const loader = new GLTFLoader();
-loader.register(parser => new VRMLoaderPlugin(parser));
-loader.load(
-'assets/sayori.vrm',
-gltf => {
-loadedVrm = gltf.userData.vrm;
-loadedVrm.scene.position.set(0.85, 0.15, 0);
-loadedVrm.scene.rotation.y = Math.PI;
-scene.remove(holoGroup);
-scene.add(loadedVrm.scene);
-document.getElementById('stage-hint').textContent = '[3D VRM ACTIVE]';
-},
-undefined,
-() => {
-// Если файла assets/sayori.vrm пока нет — работает голограмма
-}
-);
-let mouseX = 0, mouseY = 0;
-window.addEventListener('mousemove', e => {
-mouseX = (e.clientX / window.innerWidth) * 2 - 1;
-mouseY = -(e.clientY / window.innerHeight) * 2 + 1;
-});
-window.addEventListener('resize', () => {
-camera.aspect = window.innerWidth / window.innerHeight;
-camera.updateProjectionMatrix();
-renderer.setSize(window.innerWidth, window.innerHeight);
-});
+  let mouseX = 0, mouseY = 0;
+  window.addEventListener('mousemove', e => {
+    mouseX = (e.clientX / window.innerWidth) * 2 - 1;
+    mouseY = -(e.clientY / window.innerHeight) * 2 + 1;
+  });
+
+  window.addEventListener('resize', () => {
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+  });
 const clock = new THREE.Clock();
 function animate() {
 requestAnimationFrame(animate);
-const dt = clock.getDelta();
-const elapsed = clock.getElapsedTime();
-particles.rotation.y = elapsed * 0.04;
-if (loadedVrm) {
-loadedVrm.update(dt);
-loadedVrm.scene.rotation.y = Math.PI + mouseX * 0.22;
-loadedVrm.scene.position.y = 0.15 + Math.sin(elapsed * 2) * 0.015;
-} else {
-coreMesh.rotation.y = elapsed * 0.7;
-coreMesh.rotation.x = Math.sin(elapsed) * 0.3 + mouseY * 0.3;
-ringMesh.rotation.z = -elapsed * 0.5;
-holoGroup.position.y = 1.3 + Math.sin(elapsed * 2) * 0.06;
-}
+const t = clock.getElapsedTime();
+particles.rotation.y = t * 0.05 + mouseX * 0.15;
+particles.rotation.x = mouseY * 0.1;
 renderer.render(scene, camera);
 }
 animate();
 }
-// --- 7. ИНИЦИАЛИЗАЦИЯ СОБЫТИЙ ---
+// --- 7. СТАРТ ---
 document.addEventListener('DOMContentLoaded', async () => {
 await loadSiteData();
 initPgrNavigation();
@@ -349,8 +309,7 @@ const triggerPoke = () => {
 if (!siteData) return;
 playSfx('click');
 const list = siteData.pokePhrases;
-const phrase = list[Math.floor(Math.random() * list.length)];
-showSayoriToast(phrase);
+showSayoriToast(list[Math.floor(Math.random() * list.length)]);
 };
 document.getElementById('poke-btn').addEventListener('click', triggerPoke);
 document.getElementById('sayori-stage').addEventListener('click', triggerPoke);
@@ -363,7 +322,20 @@ btn.classList.add('active');
 document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
 });
 });
-document.querySelectorAll('.pgr-btn, .link-card').forEach(el => {
-el.addEventListener('mouseenter', () => playSfx('hover'));
+const phaseTexts = [
+'[ФАЗА 01]: Полная блокировка эмоций. Любая попытка диалога пресекается сарказмом.',
+'[ФАЗА 02]: Защитный барьер трещит. Начинает ворчать, но уже не выгоняет из системы.',
+'[ФАЗА 03]: Критический перегрев! Краснеет при каждом клике и путается в словах.'
+];
+document.querySelectorAll('.phase-btn').forEach(btn => {
+btn.addEventListener('click', () => {
+playSfx('mode');
+document.querySelectorAll('.phase-btn').forEach(b => b.classList.remove('active'));
+btn.classList.add('active');
+document.getElementById('phase-desc').textContent = phaseTexts[Number(btn.dataset.phase)];
+});
+});
+document.body.addEventListener('mouseover', e => {
+if (e.target.closest('.pgr-btn, .link-card, .tab-btn')) playSfx('hover');
 });
 });

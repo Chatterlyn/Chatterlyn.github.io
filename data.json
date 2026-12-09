@@ -2,7 +2,7 @@
   "profile": {
     "brand": "CHATTERLYN",
     "codeName": "UNIT // SAYORI-TSUN",
-    "avatar": "https://githubusercontent.com",
+    "avatar": "https://avatars.githubusercontent.com/u/321757490?v=4",
     "modelPath": "assets/sayori.vrm",
     "modes": {
       "cold": {
@@ -36,13 +36,13 @@
     { "title": "Doki Doki Literature Club!", "artist": "Dan Salvato — DDLC OST", "src": "assets/ddlc.mp3" }
   ],
   "links": [
-    { "name": "Discord", "handle": "@chatterlyn", "url": "https://discord.com", "code": "DSC-01" },
-    { "name": "Telegram", "handle": "@Chatterlyn", "url": "https://t.me", "code": "TGM-02" },
-    { "name": "Steam", "handle": "ChatterLyn", "url": "https://steamcommunity.com", "code": "STM-03" },
-    { "name": "TikTok", "handle": "@chatterlyn", "url": "https://tiktok.com", "code": "TTK-04" },
-    { "name": "YouTube", "handle": "@chatterlyn", "url": "https://youtube.com", "code": "YTB-05" },
-    { "name": "Twitch", "handle": "chatterlyn", "url": "https://twitch.tv", "code": "TWC-06" },
-    { "name": "Roblox", "handle": "@netrochka", "url": "https://roblox.com", "code": "RBX-07" }
+    { "name": "Discord", "handle": "@chatterlyn", "url": "https://discord.com/users/1198058475327070323", "code": "DSC-01" },
+    { "name": "Telegram", "handle": "@Chatterlyn", "url": "https://t.me/Chatterlyn", "code": "TGM-02" },
+    { "name": "Steam", "handle": "ChatterLyn", "url": "https://steamcommunity.com/id/chatterlyn/", "code": "STM-03" },
+    { "name": "TikTok", "handle": "@chatterlyn", "url": "https://www.tiktok.com/@chatterlyn", "code": "TTK-04" },
+    { "name": "YouTube", "handle": "@chatterlyn", "url": "https://www.youtube.com/@chatterlyn", "code": "YTB-05" },
+    { "name": "Twitch", "handle": "chatterlyn", "url": "https://twitch.tv/chatterlyn", "code": "TWC-06" },
+    { "name": "Roblox", "handle": "@netrochka", "url": "https://www.roblox.com/users/8427859265/profile", "code": "RBX-07" }
   ],
   "pokePhrases": [
     "Не тыкай в экран просто так.",

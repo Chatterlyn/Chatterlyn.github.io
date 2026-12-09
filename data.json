@@ -30,10 +30,16 @@
     }
   },
   "tracks": [
-    { "title": "I Still Love You", "artist": "Dan Salvato — DDLC OST", "src": "assets/istillloveyou.mp3" },
-    { "title": "Your Reality", "artist": "Dan Salvato — DDLC OST", "src": "assets/yourreality.mp3" },
-    { "title": "My Confession", "artist": "Dan Salvato — DDLC OST", "src": "assets/myconfession.mp3" },
-    { "title": "Doki Doki Literature Club!", "artist": "Dan Salvato — DDLC OST", "src": "assets/ddlc.mp3" }
+    { "title": "I Still Love You", "artist": "Dan Salvato", "src": "assets/Dan Salvato - I Still Love You.mp3" },
+    { "title": "Your Reality", "artist": "Dan Salvato", "src": "assets/Dan Salvato - Your Reality.mp3" },
+    { "title": "My Confession", "artist": "Dan Salvato", "src": "assets/Dan Salvato - My Confession.mp3" },
+    { "title": "Doki Doki Literature Club!", "artist": "Dan Salvato", "src": "assets/Dan Salvato - Doki Doki Literature Club!.mp3" },
+    { "title": "Ohayou Sayori!", "artist": "Dan Salvato", "src": "assets/Dan Salvato - Ohayou Sayori!.mp3" },
+    { "title": "Dreams of Love and Literature", "artist": "Dan Salvato", "src": "assets/Dan Salvato - Dreams of Love and Literature.mp3" },
+    { "title": "My Feelings", "artist": "Dan Salvato", "src": "assets/Dan Salvato - My Feelings.mp3" },
+    { "title": "Poem Panic!", "artist": "Dan Salvato", "src": "assets/Dan Salvato - Poem Panic!.mp3" },
+    { "title": "Sayo-Nara", "artist": "Dan Salvato", "src": "assets/Dan Salvato - Sayo-Nara.mp3" },
+    { "title": "Just Monika", "artist": "Dan Salvato", "src": "assets/Dan Salvato - Just Monika.mp3" }
   ],
   "links": [
     { "name": "Discord", "handle": "@chatterlyn", "url": "https://discord.com/users/1198058475327070323", "code": "DSC-01" },

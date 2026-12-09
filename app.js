@@ -307,9 +307,10 @@ async function renderLinks() {
   try {
     const res = await fetch('assets/Users.txt?v=' + Date.now());
     const text = await res.text();
-    const urls = text.split('\n').map(s => s.trim()).filter(u => u && !u.includes('https://githubusercontent.com'));
+       const urls = text.split('\n').map(s => s.trim()).filter(u => u && !u.includes('https://githubusercontent.com'));
 
     grid.innerHTML = urls.map((url, idx) => {
+
       const info = metaMap.find(m => url.includes(m.match)) || {
         name: 'Link ' + (idx + 1),
         handle: '@chatterlyn',

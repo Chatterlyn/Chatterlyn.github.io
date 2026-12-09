@@ -1,7 +1,3 @@
-import * as THREE from 'three';
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { VRMLoaderPlugin } from '@pixiv/three-vrm';
-
 let siteData = null;
 let currentMode = 'cold';
 let sfxEnabled = true;
@@ -9,10 +5,63 @@ let bgmEnabled = true;
 let audioCtx = null;
 let toastTimer = null;
 
-// Аудио-плеер DDLC
 const bgmAudio = new Audio();
 let trackIndex = 0;
 let isLooping = false;
+
+// Встроенные данные на случай задержки fetch
+const fallbackData = {
+  profile: {
+    brand: "CHATTERLYN",
+    codeName: "UNIT // SAYORI-TSUN",
+    avatar: "https://githubusercontent.com",
+    modes: {
+      cold: {
+        status: "PROTOCOL: ICE_WALL // ONLINE",
+        title: "НЕ ПОДХОДИ БЛИЗКО.",
+        subtitle: "Автономный интерфейс Chatterlyn. Система активна, лишние запросы отклоняются.",
+        quote: "«Я просто проверяю стабильность соединения. Не придумывай себе лишнего.»",
+        stats: [
+          { label: "ХЛАДНОКРОВИЕ", value: 94 },
+          { label: "КОНТРОЛЬ", value: 88 },
+          { label: "ДОВЕРИЕ", value: 15 }
+        ]
+      },
+      blush: {
+        status: "OVERLOAD // HEARTBEAT 168 BPM",
+        title: "ЛАДНО... ОСТАВАЙСЯ.",
+        subtitle: "Защитный контур ослаблен. Уровень допуска повышен.",
+        quote: "«Просто в серверной слишком жарко, ясно? Я вовсе не смущаюсь.»",
+        stats: [
+          { label: "ХЛАДНОКРОВИЕ", value: 20 },
+          { label: "РЕЗОНАНС", value: 96 },
+          { label: "ДОВЕРИЕ", value: 85 }
+        ]
+      }
+    }
+  },
+  tracks: [
+    { title: "I Still Love You", artist: "Dan Salvato — DDLC OST", src: "assets/istillloveyou.mp3" },
+    { title: "Your Reality", artist: "Dan Salvato — DDLC OST", src: "assets/yourreality.mp3" },
+    { title: "My Confession", artist: "Dan Salvato — DDLC OST", src: "assets/myconfession.mp3" },
+    { title: "Doki Doki Literature Club!", artist: "Dan Salvato — DDLC OST", src: "assets/ddlc.mp3" }
+  ],
+  links: [
+    { name: "Discord", handle: "@chatterlyn", url: "https://discord.com", code: "DSC-01" },
+    { name: "Telegram", handle: "@Chatterlyn", url: "https://t.me", code: "TGM-02" },
+    { name: "Steam", handle: "ChatterLyn", url: "https://steamcommunity.com", code: "STM-03" },
+    { name: "TikTok", handle: "@chatterlyn", url: "https://tiktok.com", code: "TTK-04" },
+    { name: "YouTube", handle: "@chatterlyn", url: "https://youtube.com", code: "YTB-05" },
+    { name: "Twitch", handle: "chatterlyn", url: "https://twitch.tv", code: "TWC-06" },
+    { name: "Roblox", handle: "@netrochka", url: "https://roblox.com", code: "RBX-07" }
+  ],
+  pokePhrases: [
+    "Не тыкай в экран просто так.",
+    "Сенсоры в норме, можешь не проверять.",
+    "Хватит кликать, система перегружается.",
+    "Ладно... можешь нажать ещё один раз."
+  ]
+};
 
 function playSfx(type = 'click') {
   if (!sfxEnabled) return;
@@ -64,8 +113,12 @@ function showSayoriToast(text) {
 }
 
 async function loadSiteData() {
-  const res = await fetch('data.json?v=' + Date.now());
-  siteData = await res.json();
+  try {
+    const res = await fetch('data.json?v=' + Date.now());
+    siteData = res.ok ? await res.json() : fallbackData;
+  } catch (e) {
+    siteData = fallbackData;
+  }
 
   document.getElementById('dossier-brand').textContent = siteData.profile.brand;
   document.getElementById('dossier-code').textContent = siteData.profile.codeName;
@@ -189,7 +242,6 @@ function initMusicPlayer() {
     bgmAudio.currentTime = ((e.clientX - rect.left) / rect.width) * bgmAudio.duration;
   });
 
-  // Загружаем по умолчанию "I Still Love You" и запускаем при первом клике по странице (требование браузеров)
   loadTrack(0, false);
   const unlockAutoplay = () => {
     if (bgmEnabled && bgmAudio.paused) bgmAudio.play().catch(() => {});
@@ -289,6 +341,7 @@ function initRunawayFontButton() {
 }
 
 function init3DScene() {
+  if (typeof THREE === 'undefined') return;
   const canvas = document.getElementById('webgl-canvas');
   const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
   renderer.setSize(window.innerWidth, window.innerHeight);
@@ -313,36 +366,34 @@ function init3DScene() {
   );
   scene.add(particles);
 
-  let loadedVrm = null;
-  const loader = new GLTFLoader();
-  loader.register(parser => new VRMLoaderPlugin(parser));
+  let loadedModel = null;
+  if (THREE.GLTFLoader) {
+    const loader = new THREE.GLTFLoader();
+    loader.load(
+      'assets/sayori.vrm',
+      gltf => {
+        loadedModel = gltf.scene;
+        loadedModel.position.set(0.85, -0.85, 0);
+        loadedModel.scale.setScalar(1.15);
+        scene.add(loadedModel);
+        document.getElementById('avatar-fallback').style.display = 'none';
+        document.getElementById('vrm-status').textContent = 'Статус модели: 3D модель загружена!';
+      },
+      undefined,
+      () => {
+        document.getElementById('vrm-status').textContent = 'Файл assets/sayori.vrm не найден — активен 2D-портрет.';
+      }
+    );
+  }
 
-  loader.load(
-    'assets/sayori.vrm',
-    gltf => {
-      loadedVrm = gltf.userData.vrm;
-      loadedVrm.scene.position.set(0.85, -0.85, 0);
-      loadedVrm.scene.rotation.y = Math.PI;
-      loadedVrm.scene.scale.setScalar(1.15);
-      scene.add(loadedVrm.scene);
-      document.getElementById('avatar-fallback').style.display = 'none';
-      document.getElementById('vrm-status').textContent = 'Статус модели: 3D VRM загружена и активна!';
-    },
-    undefined,
-    () => {
-      document.getElementById('vrm-status').textContent = 'Файл assets/sayori.vrm не найден — активен 2D-портрет.';
-    }
-  );
-
-  // Слайдеры DEV SETTINGS
   const bindSlider = (id, cb) => {
     const el = document.getElementById(id);
     if (el) el.addEventListener('input', e => cb(parseFloat(e.target.value)));
   };
-  bindSlider('dev-x', v => { if (loadedVrm) loadedVrm.scene.position.x = v; });
-  bindSlider('dev-y', v => { if (loadedVrm) loadedVrm.scene.position.y = v; });
-  bindSlider('dev-scale', v => { if (loadedVrm) loadedVrm.scene.scale.setScalar(v); });
-  bindSlider('dev-rot', v => { if (loadedVrm) loadedVrm.scene.rotation.y = v; });
+  bindSlider('dev-x', v => { if (loadedModel) loadedModel.position.x = v; });
+  bindSlider('dev-y', v => { if (loadedModel) loadedModel.position.y = v; });
+  bindSlider('dev-scale', v => { if (loadedModel) loadedModel.scale.setScalar(v); });
+  bindSlider('dev-rot', v => { if (loadedModel) loadedModel.rotation.y = v; });
 
   let mouseX = 0, mouseY = 0;
   window.addEventListener('mousemove', e => {
@@ -359,16 +410,14 @@ function init3DScene() {
   const clock = new THREE.Clock();
   function animate() {
     requestAnimationFrame(animate);
-    const dt = clock.getDelta();
     const t = clock.getElapsedTime();
     particles.rotation.y = t * 0.04 + mouseX * 0.1;
 
-    if (loadedVrm) {
-      loadedVrm.update(dt);
-      const baseRot = parseFloat(document.getElementById('dev-rot')?.value || Math.PI);
+    if (loadedModel) {
+      const baseRot = parseFloat(document.getElementById('dev-rot')?.value || 0);
       const baseY = parseFloat(document.getElementById('dev-y')?.value || -0.85);
-      loadedVrm.scene.rotation.y = baseRot + mouseX * 0.25;
-      loadedVrm.scene.position.y = baseY + Math.sin(t * 2) * 0.015;
+      loadedModel.rotation.y = baseRot + mouseX * 0.25;
+      loadedModel.position.y = baseY + Math.sin(t * 2) * 0.015;
     }
     renderer.render(scene, camera);
   }

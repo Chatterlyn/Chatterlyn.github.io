@@ -250,17 +250,42 @@ function initMusicPlayer() {
   window.addEventListener('pointerdown', unlockAutoplay);
 }
 
-function renderLinks() {
+async function renderLinks() {
   const grid = document.getElementById('links-grid');
-  grid.innerHTML = siteData.links.map(l => `
-    <a href="${l.url}" target="_blank" rel="noopener" class="link-card">
-      <div>
-        <div class="link-code">${l.code}</div>
-        <div class="link-name">${l.name}</div>
-      </div>
-      <div class="link-handle">${l.handle} ↗</div>
-    </a>
-  `).join('');
+  const metaMap = [
+    { match: 'discord.com', name: 'Discord', handle: '@chatterlyn', code: 'DSC-01' },
+    { match: 't.me', name: 'Telegram', handle: '@Chatterlyn', code: 'TGM-02' },
+    { match: 'tiktok.com', name: 'TikTok', handle: '@chatterlyn', code: 'TTK-03' },
+    { match: 'steamcommunity.com', name: 'Steam', handle: 'ChatterLyn', code: 'STM-04' },
+    { match: 'youtube.com', name: 'YouTube', handle: '@chatterlyn', code: 'YTB-05' },
+    { match: 'twitch.tv', name: 'Twitch', handle: 'chatterlyn', code: 'TWC-06' },
+    { match: 'roblox.com', name: 'Roblox', handle: '@netrochka', code: 'RBX-07' }
+  ];
+
+  try {
+    const res = await fetch('assets/Users.txt?v=' + Date.now());
+    const text = await res.text();
+    const urls = text.split('\n').map(s => s.trim()).filter(u => u && !u.includes('https://githubusercontent.com'));
+
+    grid.innerHTML = urls.map((url, idx) => {
+      const info = metaMap.find(m => url.includes(m.match)) || {
+        name: 'Link ' + (idx + 1),
+        handle: '@chatterlyn',
+        code: 'PRT-0' + (idx + 1)
+      };
+      return `
+        <a href="${url}" target="_blank" rel="noopener" class="link-card">
+          <div>
+            <div class="link-code">${info.code}</div>
+            <div class="link-name">${info.name}</div>
+          </div>
+          <div class="link-handle">${info.handle} ↗</div>
+        </a>
+      `;
+    }).join('');
+  } catch (e) {
+    console.warn('Не удалось прочитать assets/Users.txt', e);
+  }
 }
 function initPgrNavigation() {
   const container = document.getElementById('snap-container');

@@ -163,8 +163,49 @@ function applyMode(mode, withToast = true) {
   }
 }
 
+async function checkSpotifyWidget() {
+  const box = document.getElementById('spotify-box');
+  if (!box) return;
+  box.innerHTML = `<div class="vpn-alert"><span>⏳ Проверка связи со Spotify...</span></div>`;
+
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 2500);
+
+  try {
+    await fetch('https://spotify.com', { mode: 'no-cors', signal: controller.signal });
+    clearTimeout(timeout);
+    box.innerHTML = `
+      <iframe style="border-radius:12px; margin-top:14px;"
+        src="https://spotify.com"
+        width="100%" height="152" frameborder="0" allowfullscreen=""
+        allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+        loading="lazy"></iframe>
+    `;
+  } catch (e) {
+    clearTimeout(timeout);
+    box.innerHTML = `
+      <div class="vpn-alert">
+        <div>
+          <div class="vpn-title">⚠️ CONNECTION REFUSED // SPOTIFY</div>
+          <div class="vpn-text">«Вруби ВПН, дурак! Без него твой плейлист Spotify не грузится — слушай пока локальный DDLC OST ниже.»</div>
+        </div>
+        <button id="retry-spotify" class="pgr-btn pgr-btn-mini" type="button">ОБНОВИТЬ</button>
+      </div>
+    `;
+    const retryBtn = document.getElementById('retry-spotify');
+    if (retryBtn) {
+      retryBtn.addEventListener('click', () => {
+        playSfx('click');
+        checkSpotifyWidget();
+      });
+    }
+  }
+}
+
 function initMusicPlayer() {
+  checkSpotifyWidget();
   const tracks = siteData.tracks || [];
+
   if (!tracks.length) return;
 
   const listEl = document.getElementById('track-list');

@@ -129,8 +129,8 @@ async function loadSiteData() {
   document.getElementById('toast-avatar').src = siteData.profile.avatar;
 
   applyMode('cold', false);
+    await renderLinks();
   initMusicPlayer();
-  renderLinks();
 }
 
 function applyMode(mode, withToast = true) {
@@ -331,8 +331,9 @@ async function renderLinks() {
   ];
 
   try {
-    const res = await fetch('assets/Users.txt?v=' + Date.now());
-        const allLines = text.split('\n').map(s => s.trim()).filter(Boolean);
+        const res = await fetch('assets/Users.txt?v=' + Date.now());
+    const text = await res.text();
+    const allLines = text.split('\n').map(s => s.trim()).filter(Boolean);
     const avaUrl = allLines[1];
     const tgLangUrl = allLines[8];
     const spUrl = allLines[9];
@@ -480,7 +481,7 @@ function init3DScene() {
     let loadedModel = null;
   if (THREE.GLTFLoader) {
     const loader = new THREE.GLTFLoader();
-    const testVrmUrl = 'https://jsdelivr.net';
+    const testVrmUrl = 'https://jsdelivr.net/gh/pixiv/three-vrm@dev/packages/three-vrm/examples/models/VRM1_Constraint_Twist_Sample.vrm';
     loader.load(
       testVrmUrl,
       gltf => {

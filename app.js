@@ -13,8 +13,8 @@ let isLooping = false;
 const fallbackData = {
   profile: {
     brand: "CHATTERLYN",
-    codeName: "UNIT // SAYORI-TSUN",
-    avatar: "https://githubusercontent.com",
+    codeName: "UNIT // CHATTERLYN-01",
+    avatar: "https://avatars.githubusercontent.com/u/321757490?v=4",
     modes: {
       cold: {
         status: "PROTOCOL: ICE_WALL // ONLINE",
@@ -123,7 +123,8 @@ async function loadSiteData() {
   document.getElementById('dossier-brand').textContent = siteData.profile.brand;
   document.getElementById('dossier-code').textContent = siteData.profile.codeName;
   document.getElementById('dossier-avatar').src = siteData.profile.avatar;
-  document.getElementById('hero-avatar-big').src = siteData.profile.avatar;
+   const bigAva = document.getElementById('hero-avatar-big');
+  if (bigAva) bigAva.src = siteData.profile.avatar;
   document.getElementById('toast-avatar').src = siteData.profile.avatar;
 
   applyMode('cold', false);
@@ -390,11 +391,7 @@ function init3DScene() {
     new THREE.PointsMaterial({ color: 0xff2a54, size: 0.035, transparent: true, opacity: 0.7 })
   );
   scene.add(particles);
-
-  let loadedModel = null;
-  if (THREE.GLTFLoader) {
-    const loader = new THREE.GLTFLoader();
-      let loadedModel = null;
+    let loadedModel = null;
   if (THREE.GLTFLoader) {
     const loader = new THREE.GLTFLoader();
     const testVrmUrl = 'https://jsdelivr.net';

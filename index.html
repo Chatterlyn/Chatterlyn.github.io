@@ -9,26 +9,17 @@
   <link rel="preconnect" href="https://gstatic.com" crossorigin />
   <link href="https://googleapis.com" rel="stylesheet" />
   <link rel="stylesheet" href="style.css" />
-  <script type="importmap">
-    {
-      "imports": {
-        "three": "https://jsdelivr.net",
-        "three/addons/": "https://jsdelivr.net",
-        "@pixiv/three-vrm": "https://jsdelivr.net"
-      }
-    }
-  </script>
+  <script src="https://jsdelivr.net"></script>
 </head>
 <body>
-  <!-- 3D WebGL сцена на заднем плане -->
   <canvas id="webgl-canvas"></canvas>
   <div class="bg-grid"></div>
   <div class="scanline"></div>
 
-  <!-- Верхний HUD-бар в стиле PGR -->
+  <!-- Верхний HUD-бар PGR -->
   <header class="hud-header">
     <div class="hud-left">
-      <span class="hud-tag">SYS.VER // 2.06</span>
+      <span class="hud-tag">SYS.VER // 2.06 // <b id="hud-page-code">01/05</b></span>
       <a href="#Hero" class="hud-logo" data-nav="Hero">CHATTERLYN</a>
     </div>
     <nav class="hud-nav">
@@ -39,24 +30,24 @@
       <a href="#Links" data-nav="Links">05 // СВЯЗЬ</a>
     </nav>
     <div class="hud-controls">
-      <button id="mode-toggle" class="pgr-btn pgr-btn-accent" title="Переключить состояние">
+      <button id="mode-toggle" class="pgr-btn pgr-btn-accent" type="button">
         <span class="btn-dot"></span>
         <span id="mode-label">РЕЖИМ: ХОЛОДНЫЙ</span>
       </button>
-      <button id="sound-toggle" class="pgr-btn pgr-btn-icon" title="Звуки интерфейса">🔊</button>
+      <button id="sound-toggle" class="pgr-btn pgr-btn-icon" type="button" title="Звуки">🔊</button>
     </div>
   </header>
 
-  <!-- Правая вертикальная шкала как в PGR -->
-  <aside class="pgr-side-dots" aria-label="Навигация по секциям">
-    <button data-target="Hero" class="dot active" title="Главная"><span>01</span></button>
-    <button data-target="Dossier" class="dot" title="Досье"><span>02</span></button>
-    <button data-target="Features" class="dot" title="Проекты"><span>03</span></button>
-    <button data-target="Music" class="dot" title="Музыка"><span>04</span></button>
-    <button data-target="Links" class="dot" title="Связь"><span>05</span></button>
+  <!-- Правая вертикальная шкала навигации -->
+  <aside class="pgr-side-dots">
+    <button data-target="Hero" class="dot active" type="button"><span>01</span></button>
+    <button data-target="Dossier" class="dot" type="button"><span>02</span></button>
+    <button data-target="Features" class="dot" type="button"><span>03</span></button>
+    <button data-target="Music" class="dot" type="button"><span>04</span></button>
+    <button data-target="Links" class="dot" type="button"><span>05</span></button>
   </aside>
 
-  <!-- Всплывающая реплика Сайори при кликах / событиях -->
+  <!-- Всплывающая реплика Сайори -->
   <div id="sayori-toast" class="sayori-toast hidden">
     <img id="toast-avatar" src="https://githubusercontent.com" alt="Sayori" />
     <div class="toast-body">
@@ -65,34 +56,36 @@
     </div>
   </div>
 
-  <!-- Полноэкранный контейнер секций -->
   <main id="snap-container" class="snap-container">
-
     <!-- 01. HERO -->
-    <section id="Hero" class="snap-section" data-hash="Hero">
+    <section id="Hero" class="snap-section" data-hash="Hero" data-idx="01">
       <div class="section-inner hero-layout">
         <div class="hero-content pgr-card">
           <div id="hero-status" class="sys-badge">PROTOCOL: ICE_WALL // ACCESS_DENIED</div>
           <h1 id="hero-title" class="glitch-title">НЕ ПОДХОДИ БЛИЗКО, БАКА.</h1>
-          <p id="hero-subtitle" class="hero-desc">Загрузка нейроядра Chatterlyn...</p>
-          <blockquote id="hero-quote" class="hero-quote">...</blockquote>
+          <p id="hero-subtitle" class="hero-desc">Боевой ИИ-модуль Chatterlyn. Я не рада тебя видеть, просто система сама открыла этот порт.</p>
+          <blockquote id="hero-quote" class="hero-quote">«Ч-чего уставился?! Я просто проверяю стабильность соединения, не думай ничего лишнего!»</blockquote>
           <div class="hero-actions">
             <a href="#Features" data-nav="Features" class="pgr-btn pgr-btn-primary">СМОТРЕТЬ ПРОЕКТЫ</a>
-            <button id="poke-btn" class="pgr-btn pgr-btn-ghost">НЕ НАЖИМАЙ СЮДА!</button>
+            <button id="poke-btn" class="pgr-btn" type="button">НЕ НАЖИМАЙ СЮДА!</button>
           </div>
         </div>
-        <!-- Зона взаимодействия с 3D-моделью / аватаром -->
-        <div class="hero-stage" id="sayori-stage" title="Кликни по мне, если осмелишься">
+        <div class="hero-stage" id="sayori-stage">
+          <div class="holo-character-frame">
+            <img id="hero-avatar-big" src="https://githubusercontent.com" alt="Sayori" />
+            <div class="frame-corner tl"></div>
+            <div class="frame-corner br"></div>
+          </div>
           <div class="stage-reticle">
             <span>TARGET: SAYORI-TSUN</span>
-            <span id="stage-hint">[CLICK TO INTERACT]</span>
+            <span id="stage-hint">[CLICK TO POKE]</span>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- 02. DOSSIER (в стиле карточки конструкта PGR) -->
-    <section id="Dossier" class="snap-section" data-hash="Dossier">
+    <!-- 02. DOSSIER (PGR DATA STYLE) -->
+    <section id="Dossier" class="snap-section" data-hash="Dossier" data-idx="02">
       <div class="section-inner dossier-layout">
         <div class="pgr-card dossier-card">
           <div class="dossier-head">
@@ -105,8 +98,9 @@
           </div>
 
           <div class="dossier-tabs">
-            <button class="tab-btn active" data-tab="stats">ХАРАКТЕРИСТИКИ</button>
-            <button class="tab-btn" data-tab="bio">ПРОТОКОЛ ПОВЕДЕНИЯ</button>
+            <button class="tab-btn active" data-tab="stats" type="button">01 // ХАРАКТЕРИСТИКИ</button>
+            <button class="tab-btn" data-tab="bio" type="button">02 // ПРОТОКОЛ ПОВЕДЕНИЯ</button>
+            <button class="tab-btn" data-tab="phases" type="button">03 // ФАЗЫ СИСТЕМЫ</button>
           </div>
 
           <div id="tab-stats" class="tab-panel active">
@@ -120,12 +114,23 @@
               Любит ночной код, аниме-эстетику и когда не задают глупых вопросов.
             </p>
           </div>
+
+          <div id="tab-phases" class="tab-panel">
+            <div class="phase-selector">
+              <button class="pgr-btn pgr-btn-mini phase-btn active" data-phase="0" type="button">ФАЗА 01: ХОЛОД</button>
+              <button class="pgr-btn pgr-btn-mini phase-btn" data-phase="1" type="button">ФАЗА 02: ВОРЧАНИЕ</button>
+              <button class="pgr-btn pgr-btn-mini phase-btn" data-phase="2" type="button">ФАЗА 03: ПЕРЕГРЕВ</button>
+            </div>
+            <p id="phase-desc" class="bio-text" style="margin-top:14px;">
+              [ФАЗА 01]: Полная блокировка эмоций. Любая попытка диалога пресекается сарказмом.
+            </p>
+          </div>
         </div>
       </div>
     </section>
 
-    <!-- 03. FEATURES (Витрина проектов + Цундереграм) -->
-    <section id="Features" class="snap-section" data-hash="Features">
+    <!-- 03. FEATURES -->
+    <section id="Features" class="snap-section" data-hash="Features" data-idx="03">
       <div class="section-inner features-layout">
         <div class="section-head">
           <span class="sys-badge">DATABASE // MODULES</span>
@@ -135,14 +140,19 @@
       </div>
     </section>
 
-    <!-- 04. MUSIC (Spotify плейлист «Для Цундерок») -->
-    <section id="Music" class="snap-section" data-hash="Music">
+    <!-- 04. MUSIC (PGR MEDIA STYLE) -->
+    <section id="Music" class="snap-section" data-hash="Music" data-idx="04">
       <div class="section-inner music-layout">
         <div class="pgr-card music-card">
-          <div class="section-head">
-            <span class="sys-badge">AUDIO MODULE // SPOTIFY STREAM</span>
-            <h2>ПЛЕЙЛИСТ «ДЛЯ ЦУНДЕРОК»</h2>
-            <p class="mono-dim">Включай музыку, только не думай, что я подбирала треки ради тебя!</p>
+          <div class="music-header-row">
+            <div>
+              <span class="sys-badge">AUDIO MODULE // SPOTIFY STREAM</span>
+              <h2>ПЛЕЙЛИСТ «ДЛЯ ЦУНДЕРОК»</h2>
+              <p class="mono-dim">Включай музыку, только не думай, что я подбирала треки ради тебя!</p>
+            </div>
+            <div class="vinyl-disc" title="PGR Audio Core">
+              <div class="vinyl-inner"></div>
+            </div>
           </div>
           <div id="spotify-container" class="spotify-wrap"></div>
         </div>
@@ -150,7 +160,7 @@
     </section>
 
     <!-- 05. LINKS + убегающая кнопка ШРИФТ -->
-    <section id="Links" class="snap-section" data-hash="Links">
+    <section id="Links" class="snap-section" data-hash="Links" data-idx="05">
       <div class="section-inner links-layout">
         <div class="section-head">
           <span class="sys-badge">EXTERNAL PORTS // CONNECT</span>
@@ -158,20 +168,18 @@
         </div>
         <div id="links-grid" class="links-grid"></div>
 
-        <!-- Дальний нижний угол с убегающей кнопкой ШРИФТ -->
         <footer class="pgr-footer">
           <span class="mono-dim">CHATTERLYN // ALL RIGHTS RESERVED (BAKA!)</span>
           <div class="runaway-zone">
-            <button id="font-runaway-btn" class="pgr-btn pgr-btn-mini" title="Попробуй поймать!">
+            <button id="font-runaway-btn" class="pgr-btn pgr-btn-mini" type="button">
               ШРИФТ
             </button>
           </div>
         </footer>
       </div>
     </section>
-
   </main>
 
-  <script type="module" src="app.js"></script>
+  <script src="app.js"></script>
 </body>
 </html>

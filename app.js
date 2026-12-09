@@ -4,6 +4,7 @@ let sfxEnabled = true;
 let bgmEnabled = true;
 let audioCtx = null;
 let toastTimer = null;
+let spotifyEmbedUrl = '';
 
 const bgmAudio = new Audio();
 let trackIndex = 0;
@@ -163,44 +164,69 @@ function applyMode(mode, withToast = true) {
   }
 }
 
-async function checkSpotifyWidget() {
+function showSpotifyVpnWarning(box) {
+  box.innerHTML = `
+    <div class="vpn-alert">
+      <div>
+        <div class="vpn-title">⚠️ CONNECTION REFUSED // SPOTIFY</div>
+        <div class="vpn-text">«Вруби ВПН, дурак! Без него плеер Spotify не грузится — слушай пока локальный DDLC OST ниже.»</div>
+      </div>
+      <button id="retry-spotify" class="pgr-btn pgr-btn-mini" type="button">ОБНОВИТЬ</button>
+    </div>
+  `;
+  const retryBtn = document.getElementById('retry-spotify');
+  if (retryBtn) {
+    retryBtn.addEventListener('click', () => {
+      playSfx('click');
+      checkSpotifyWidget();
+    });
+  }
+}
+
+function checkSpotifyWidget() {
   const box = document.getElementById('spotify-box');
   if (!box) return;
+  if (!spotifyEmbedUrl) {
+    showSpotifyVpnWarning(box);
+    return;
+  }
   box.innerHTML = `<div class="vpn-alert"><span>⏳ Проверка связи со Spotify...</span></div>`;
 
-  const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 2500);
+  const img = new Image();
+  let done = false;
+  const timer = setTimeout(() => {
+    if (!done) { done = true; showSpotifyVpnWarning(box); }
+  }, 2000);
 
-  try {
-    await fetch('https://spotify.com', { mode: 'no-cors', signal: controller.signal });
-    clearTimeout(timeout);
+  img.onload = () => {
+    if (done) return;
+    done = true;
+    clearTimeout(timer);
     box.innerHTML = `
       <iframe style="border-radius:12px; margin-top:14px;"
-        src="https://spotify.com"
+        src="${spotifyEmbedUrl}"
         width="100%" height="152" frameborder="0" allowfullscreen=""
         allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
         loading="lazy"></iframe>
-    `;
-  } catch (e) {
-    clearTimeout(timeout);
-    box.innerHTML = `
-      <div class="vpn-alert">
-        <div>
-          <div class="vpn-title">⚠️ CONNECTION REFUSED // SPOTIFY</div>
-          <div class="vpn-text">«Вруби ВПН, дурак! Без него твой плейлист Spotify не грузится — слушай пока локальный DDLC OST ниже.»</div>
-        </div>
-        <button id="retry-spotify" class="pgr-btn pgr-btn-mini" type="button">ОБНОВИТЬ</button>
+      <div style="text-align:right; margin-top:6px;">
+        <button id="force-vpn-msg" class="pgr-btn pgr-btn-mini" type="button">ПЛЕЕР НЕ ГРУЗИТ?</button>
       </div>
     `;
-    const retryBtn = document.getElementById('retry-spotify');
-    if (retryBtn) {
-      retryBtn.addEventListener('click', () => {
-        playSfx('click');
-        checkSpotifyWidget();
-      });
-    }
-  }
+    const forceBtn = document.getElementById('force-vpn-msg');
+    if (forceBtn) forceBtn.addEventListener('click', () => showSpotifyVpnWarning(box));
+  };
+
+  img.onerror = () => {
+    if (done) return;
+    done = true;
+    clearTimeout(timer);
+    showSpotifyVpnWarning(box);
+  };
+
+  const origin = new URL(spotifyEmbedUrl).origin;
+  img.src = origin + '/favicon.ico?t=' + Date.now();
 }
+
 
 function initMusicPlayer() {
   checkSpotifyWidget();
@@ -306,8 +332,26 @@ async function renderLinks() {
 
   try {
     const res = await fetch('assets/Users.txt?v=' + Date.now());
-    const text = await res.text();
-       const urls = text.split('\n').map(s => s.trim()).filter(u => u && !u.includes('https://githubusercontent.com'));
+        const allLines = text.split('\n').map(s => s.trim()).filter(Boolean);
+    const avaUrl = allLines[1];
+    const tgLangUrl = allLines[8];
+    const spUrl = allLines[9];
+
+    if (avaUrl) {
+      document.querySelectorAll('#dossier-avatar, #toast-avatar').forEach(img => img.src = avaUrl);
+      const fav = document.querySelector('link[rel="icon"]');
+      if (fav) fav.href = avaUrl;
+    }
+    if (tgLangUrl) {
+      const tgBtn = document.querySelector('.footer-tools a');
+      if (tgBtn) tgBtn.href = tgLangUrl;
+    }
+    if (spUrl) {
+      spotifyEmbedUrl = spUrl.replace('/playlist/', '/embed/playlist/') + '?utm_source=generator&theme=0';
+      checkSpotifyWidget();
+    }
+
+    const urls = allLines.filter((_, idx) => idx !== 1 && idx !== 8 && idx !== 9);
 
     grid.innerHTML = urls.map((url, idx) => {
 
